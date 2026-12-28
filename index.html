@@ -1,0 +1,1046 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Caza sorpresas">
+
+<title>¡Caza las sorpresas!</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --panel: #ffffff;
+  --cell: #e5eaf3;
+  --cell-hover: #d7dfed;
+  --text: #263248;
+  --muted: #718096;
+  --accent: #7256d9;
+  --accent2: #f0b83c;
+  --border: #dce2ed;
+  --success: #239b69;
+  --shadow: 0 5px 18px rgba(35,48,75,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 18px 14px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont,
+               "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background .3s, color .3s;
+}
+
+body.dark {
+  color-scheme: dark;
+  --bg: #171d29;
+  --panel: #242d3c;
+  --cell: #354256;
+  --cell-hover: #43536b;
+  --text: #f0f3fa;
+  --muted: #aab6c9;
+  --accent: #ad97ff;
+  --accent2: #f4c75e;
+  --border: #3b485b;
+  --success: #65d6a0;
+  --shadow: 0 5px 20px rgba(0,0,0,.2);
+}
+
+button, select {
+  font: inherit;
+}
+
+.app {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin: 8px 0 18px;
+}
+
+h1 {
+  font-size: clamp(25px, 6vw, 36px);
+  margin: 0 0 5px;
+  letter-spacing: -.8px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  display: block;
+  font-size: 25px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.record {
+  color: var(--accent);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 9px);
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.cell {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--cell);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: clamp(19px, 5.5vw, 34px);
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s, transform .12s;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.cell:not(:disabled):active {
+  transform: scale(.93);
+}
+
+.cell:not(:disabled):hover {
+  background: var(--cell-hover);
+}
+
+.cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.cell.open {
+  background: var(--panel);
+  border-color: var(--border);
+  cursor: default;
+}
+
+.cell.surprise {
+  background: #fff0c8;
+  border-color: #e8c15d;
+  color: #543c12;
+}
+
+body.dark .cell.surprise {
+  background: #66532b;
+  border-color: #b79448;
+  color: #fff3ce;
+}
+
+.cell.zero {
+  color: var(--muted);
+  font-size: clamp(15px, 4vw, 23px);
+  font-weight: 600;
+}
+
+.number-1 { color: #3184d8; }
+.number-2 { color: #269d67; }
+.number-3 { color: #e17a37; }
+.number-4 { color: #a35bc8; }
+
+body.dark .number-1 { color: #82baff; }
+body.dark .number-2 { color: #72dfac; }
+body.dark .number-3 { color: #ffae79; }
+body.dark .number-4 { color: #d8a0f4; }
+
+.progress-area {
+  margin-top: 15px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.progress-track {
+  height: 9px;
+  background: var(--cell);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--success);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.main-button {
+  border: none;
+  border-radius: 13px;
+  background: var(--accent);
+  color: white;
+  padding: 13px 10px;
+  font-weight: 750;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+body.dark .main-button {
+  color: #1d2030;
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 13px 10px;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings label {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  max-width: 100%;
+}
+
+.result {
+  display: none;
+  text-align: center;
+  padding: 19px 12px;
+  border: 2px solid var(--accent2);
+  background: var(--panel);
+  border-radius: 17px;
+  margin-top: 14px;
+  animation: appear .5s ease;
+}
+
+.result.visible {
+  display: block;
+}
+
+.result h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.result p {
+  margin: 5px 0;
+}
+
+.result .celebration {
+  font-size: 39px;
+  margin-bottom: 5px;
+}
+
+.new-record {
+  color: var(--success);
+  font-weight: 850;
+  font-size: 18px;
+}
+
+.instructions {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 15px 4px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 10px 0 20px;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (orientation: landscape) and (max-height: 650px) {
+  body {
+    padding: 8px 14px;
+  }
+
+  .app {
+    max-width: 850px;
+    display: grid;
+    grid-template-columns: minmax(260px, .9fr) minmax(280px, 1.1fr);
+    gap: 12px 20px;
+    align-items: start;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .game-info {
+    grid-column: 1;
+  }
+
+  .game-board {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+  }
+
+  .board {
+    max-width: min(100%, 470px);
+    margin: auto;
+  }
+
+  .footer {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 700px) and (orientation: portrait) {
+  .app {
+    max-width: 620px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <h1>🎁 ¡Caza las sorpresas!</h1>
+  <p class="subtitle">¡Encuentra las cuatro sorpresas en el menor número de turnos!</p>
+</header>
+
+<section class="panel game-info">
+  <div class="stats">
+    <div>
+      <span class="stat-label">Turnos</span>
+      <span class="stat-value" id="turns">0</span>
+    </div>
+    <div>
+      <span class="stat-label">Encontradas</span>
+      <span class="stat-value" id="found">0/4</span>
+    </div>
+    <div>
+      <span class="stat-label">🏆 Récord</span>
+      <span class="stat-value record" id="record">—</span>
+    </div>
+  </div>
+
+  <div class="progress-area">
+    <div class="progress-text">
+      <span>Progreso de la búsqueda</span>
+      <span id="progressLabel">0 de 4</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel game-board">
+  <div class="board" id="board" aria-label="Tablero de 6 por 6"></div>
+
+  <div class="result" id="result" aria-live="polite">
+    <div class="celebration">🎉🏆🎉</div>
+    <h2>¡Lo has conseguido!</h2>
+    <p>Has encontrado las cuatro sorpresas.</p>
+    <p id="finalScore"></p>
+    <p id="recordMessage"></p>
+  </div>
+
+  <div class="controls">
+    <button class="main-button" id="newGame">↻ Nueva partida</button>
+    <button class="secondary-button" id="soundButton" aria-pressed="true">🔊 Sonido: sí</button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="settings">
+    <label for="theme">🎨 Temática de las sorpresas</label>
+    <select id="theme">
+      <option value="animals">Animales</option>
+      <option value="food">Frutas y comida</option>
+      <option value="nature">Naturaleza</option>
+      <option value="space">Espacio</option>
+      <option value="sports">Deportes</option>
+    </select>
+  </div>
+</section>
+
+<p class="instructions">
+  Pulsa una casilla para descubrir qué esconde.<br>
+  Los números indican cuántas sorpresas hay alrededor,
+  contando también las diagonales.<br>
+  Las casillas descubiertas no cuentan de nuevo.
+</p>
+
+<div class="footer">Actividades con Celdillas · Caza las sorpresas</div>
+
+</div>
+
+<script>
+"use strict";
+
+// ---------------------------------------
+// CONFIGURACIÓN DEL JUEGO
+// ---------------------------------------
+
+const SIZE = 6;
+const TOTAL = 4;
+
+const ICONS = {
+  animals: ["🐸","🦊","🐼","🦉","🦋","🐢","🐬","🦁","🐧","🐙","🦄","🐝"],
+  food: ["🍓","🍉","🍍","🍒","🍋","🍇","🥝","🍑","🍊","🥑","🍐","🍎"],
+  nature: ["🌻","🌵","🌈","🌺","🍀","🌳","🌼","🌷","🍄","🌴","🌹","🌿"],
+  space: ["🚀","🪐","🌟","☄️","🌙","👽","🛸","🌍","🌞","🌠","🌌","🛰️"],
+  sports: ["⚽","🏀","🏈","⚾","🎾","🏐","🏉","🥎","🏓","🏸","🥊","⛳","🤿","🎿","🛹"]
+};
+
+let cells = [];
+let surprises = [];
+let turns = 0;
+let found = 0;
+let finished = false;
+let soundEnabled = true;
+let currentIcons = [];
+
+// ---------------------------------------
+// ELEMENTOS
+// ---------------------------------------
+
+const board = document.getElementById("board");
+const turnsEl = document.getElementById("turns");
+const foundEl = document.getElementById("found");
+const recordEl = document.getElementById("record");
+const progressEl = document.getElementById("progress");
+const progressLabel = document.getElementById("progressLabel");
+const resultEl = document.getElementById("result");
+
+// ---------------------------------------
+// RÉCORD LOCAL DEL DISPOSITIVO
+// ---------------------------------------
+
+const RECORD_KEY = "celdillas_caza_sorpresas_record_v1";
+
+function getRecord() {
+  const value = Number(localStorage.getItem(RECORD_KEY));
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+function updateRecordDisplay() {
+  const record = getRecord();
+  recordEl.textContent = record === null ? "—" : record;
+}
+
+// ---------------------------------------
+// ALEATORIEDAD
+// ---------------------------------------
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+// ---------------------------------------
+// NUEVA PARTIDA
+// ---------------------------------------
+
+function newGame() {
+  turns = 0;
+  found = 0;
+  finished = false;
+
+  const theme = document.getElementById("theme").value;
+  currentIcons = shuffle(ICONS[theme]).slice(0, TOTAL);
+
+  surprises = shuffle(
+    Array.from({length: SIZE * SIZE}, (_, i) => i)
+  ).slice(0, TOTAL);
+
+  cells = Array.from({length: SIZE * SIZE}, (_, i) => ({
+    index: i,
+    surprise: surprises.includes(i),
+    icon: null,
+    opened: false,
+    number: 0
+  }));
+
+  calculateNumbers();
+  updateInterface();
+  renderBoard();
+
+  resultEl.classList.remove("visible");
+}
+
+// ---------------------------------------
+// CÁLCULO DE VECINAS
+// ---------------------------------------
+
+function calculateNumbers() {
+  for (const cell of cells) {
+    if (cell.surprise) continue;
+
+    const row = Math.floor(cell.index / SIZE);
+    const col = cell.index % SIZE;
+
+    let count = 0;
+
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+
+        const nr = row + dr;
+        const nc = col + dc;
+
+        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) {
+          continue;
+        }
+
+        const neighbour = cells[nr * SIZE + nc];
+
+        if (neighbour.surprise) count++;
+      }
+    }
+
+    cell.number = count;
+  }
+
+  const surpriseCells = shuffle(currentIcons);
+
+  let iconIndex = 0;
+
+  for (const cell of cells) {
+    if (cell.surprise) {
+      cell.icon = surpriseCells[iconIndex++];
+    }
+  }
+}
+
+// ---------------------------------------
+// CREAR TABLERO
+// ---------------------------------------
+
+function renderBoard() {
+  board.innerHTML = "";
+
+  for (const cell of cells) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "cell";
+    button.setAttribute("aria-label", "Casilla oculta");
+
+    button.addEventListener("click", () => revealCell(cell.index));
+
+    board.appendChild(button);
+    cell.element = button;
+  }
+}
+
+// ---------------------------------------
+// DESCUBRIR CASILLA
+// ---------------------------------------
+
+function revealCell(index) {
+  if (finished) return;
+
+  const cell = cells[index];
+
+  // Una casilla descubierta nunca vuelve a contar.
+  if (cell.opened) return;
+
+  turns++;
+  cell.opened = true;
+
+  if (cell.surprise) {
+    found++;
+  }
+
+  updateCell(cell);
+  updateInterface();
+
+  if (found === TOTAL) {
+    finishGame();
+  }
+}
+
+function updateCell(cell) {
+  const button = cell.element;
+
+  button.disabled = true;
+  button.classList.add("open");
+
+  if (cell.surprise) {
+    button.textContent = cell.icon;
+    button.classList.add("surprise");
+    button.setAttribute("aria-label", "Sorpresa encontrada");
+  } else {
+    button.textContent = cell.number;
+    button.setAttribute("aria-label", "Número " + cell.number);
+
+    if (cell.number === 0) {
+      button.classList.add("zero");
+    } else {
+      button.classList.add("number-" + cell.number);
+    }
+  }
+}
+
+// ---------------------------------------
+// INTERFAZ
+// ---------------------------------------
+
+function updateInterface() {
+  turnsEl.textContent = turns;
+  foundEl.textContent = found + "/" + TOTAL;
+  progressLabel.textContent = found + " de " + TOTAL;
+  progressEl.style.width = (found / TOTAL * 100) + "%";
+
+  updateRecordDisplay();
+}
+
+// ---------------------------------------
+// FINAL DE PARTIDA
+// ---------------------------------------
+
+function finishGame() {
+  finished = true;
+
+  // Mostrar todo el tablero.
+  for (const cell of cells) {
+    if (!cell.opened) {
+      cell.opened = true;
+      updateCell(cell);
+    }
+  }
+
+  const previousRecord = getRecord();
+  const isNewRecord =
+    previousRecord === null || turns < previousRecord;
+
+  if (isNewRecord) {
+    localStorage.setItem(RECORD_KEY, String(turns));
+  }
+
+  document.getElementById("finalScore").textContent =
+    "Has necesitado " + turns + " turnos.";
+
+  document.getElementById("recordMessage").textContent =
+    isNewRecord
+      ? "🏆 ¡NUEVO RÉCORD PERSONAL!"
+      : turns === previousRecord
+        ? "¡Has igualado tu récord!"
+        : "Tu récord sigue siendo de " + previousRecord + " turnos.";
+
+  if (isNewRecord) {
+    document.getElementById("recordMessage").className = "new-record";
+  } else {
+    document.getElementById("recordMessage").className = "";
+  }
+
+  resultEl.classList.add("visible");
+  updateInterface();
+  playVictorySound();
+}
+
+// ---------------------------------------
+// SONIDO ORIGINAL DE VICTORIA
+// ---------------------------------------
+
+function playVictorySound() {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    const audio = new AudioContextClass();
+
+    if (audio.state === "suspended") {
+      audio.resume();
+    }
+
+    // Pequeña melodía ascendente de celebración.
+    const notes = [
+      {f:523.25,t:0,d:.16},
+      {f:659.25,t:.17,d:.16},
+      {f:783.99,t:.34,d:.16},
+      {f:1046.5,t:.53,d:.38},
+      {f:783.99,t:.95,d:.17},
+      {f:1046.5,t:1.15,d:.48}
+    ];
+
+    notes.forEach(note => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+
+      osc.type = "sine";
+      osc.frequency.value = note.f;
+
+      gain.gain.setValueAtTime(0.0001, audio.currentTime + note.t);
+      gain.gain.exponentialRampToValueAtTime(
+        0.17, audio.currentTime + note.t + .025
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, audio.currentTime + note.t + note.d
+      );
+
+      osc.connect(gain);
+      gain.connect(audio.destination);
+
+      osc.start(audio.currentTime + note.t);
+      osc.stop(audio.currentTime + note.t + note.d + .03);
+    });
+
+    setTimeout(() => audio.close(), 2500);
+
+  } catch (error) {
+    console.warn("No se pudo reproducir el sonido.", error);
+  }
+}
+
+// ---------------------------------------
+// CONTROL DE SONIDO
+// ---------------------------------------
+
+document.getElementById("soundButton").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+
+  const button = document.getElementById("soundButton");
+
+  button.textContent = soundEnabled
+    ? "🔊 Sonido: sí"
+    : "🔇 Sonido: no";
+
+  button.setAttribute("aria-pressed", String(soundEnabled));
+});
+
+// ---------------------------------------
+// CONTROLES
+// ---------------------------------------
+
+document.getElementById("newGame").addEventListener("click", newGame);
+
+document.getElementById("theme").addEventListener("change", newGame);
+
+// ---------------------------------------
+// MODO CLARO / OSCURO SEGÚN EL SOL
+// ---------------------------------------
+
+// Se utiliza la ubicación para calcular amanecer y atardecer.
+// Si no se concede permiso, se usa la apariencia del dispositivo.
+
+const LOCATION_KEY = "celdillas_solar_location_v1";
+
+function getSolarTimes(date, lat, lon) {
+  const day = date.getUTCDate();
+  const month = date.getUTCMonth() + 1;
+  const year = date.getUTCFullYear();
+
+  const N1 = Math.floor(275 * month / 9);
+  const N2 = Math.floor((month + 9) / 12);
+  const N3 = 1 + Math.floor((year - 4 * Math.floor(year / 4) + 2) / 3);
+  const N = N1 - N2 * N3 + day - 30;
+
+  const lngHour = lon / 15;
+
+  function calculate(isSunrise) {
+    const t = N + ((isSunrise ? 6 : 18) - lngHour) / 24;
+    const M = 0.9856 * t - 3.289;
+
+    let L = M + 1.916 * Math.sin(M * Math.PI / 180)
+      + 0.020 * Math.sin(2 * M * Math.PI / 180) + 282.634;
+
+    L = (L + 360) % 360;
+
+    let RA = Math.atan(0.91764 * Math.tan(L * Math.PI / 180))
+      * 180 / Math.PI;
+
+    RA = (RA + 360) % 360;
+
+    RA += Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90;
+    RA /= 15;
+
+    const sinDec = 0.39782 * Math.sin(L * Math.PI / 180);
+    const cosDec = Math.cos(Math.asin(sinDec));
+
+    const cosH = (
+      Math.cos(90.833 * Math.PI / 180)
+      - sinDec * Math.sin(lat * Math.PI / 180)
+    ) / (
+      cosDec * Math.cos(lat * Math.PI / 180)
+    );
+
+    if (cosH > 1 || cosH < -1) return null;
+
+    let H = isSunrise
+      ? 360 - Math.acos(cosH) * 180 / Math.PI
+      : Math.acos(cosH) * 180 / Math.PI;
+
+    H /= 15;
+
+    const T = H + RA - 0.06571 * t - 6.622;
+    let UT = (T - lngHour + 24) % 24;
+
+    return UT;
+  }
+
+  return {
+    sunrise: calculate(true),
+    sunset: calculate(false)
+  };
+}
+
+function solarMinutes(utcHour, date) {
+  if (utcHour === null) return null;
+
+  const utcDate = new Date(Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    Math.floor(utcHour),
+    Math.round((utcHour % 1) * 60)
+  ));
+
+  return utcDate.getHours() * 60 + utcDate.getMinutes();
+}
+
+function applyAppearance() {
+  const stored = localStorage.getItem(LOCATION_KEY);
+
+  if (!stored) {
+    applyDeviceAppearance();
+    return;
+  }
+
+  try {
+    const location = JSON.parse(stored);
+    const now = new Date();
+    const times = getSolarTimes(now, location.lat, location.lon);
+
+    if (times.sunrise === null || times.sunset === null) {
+      applyDeviceAppearance();
+      return;
+    }
+
+    const sunrise = solarMinutes(times.sunrise, now);
+    const sunset = solarMinutes(times.sunset, now);
+    const current = now.getHours() * 60 + now.getMinutes();
+
+    document.body.classList.toggle(
+      "dark",
+      current < sunrise || current >= sunset
+    );
+
+  } catch (error) {
+    applyDeviceAppearance();
+  }
+}
+
+function applyDeviceAppearance() {
+  document.body.classList.toggle(
+    "dark",
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
+function initializeSolarMode() {
+  if (!navigator.geolocation) {
+    applyDeviceAppearance();
+    return;
+  }
+
+  const stored = localStorage.getItem(LOCATION_KEY);
+
+  if (stored) {
+    applyAppearance();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      localStorage.setItem(LOCATION_KEY, JSON.stringify({
+        lat: position.coords.latitude,
+        lon: position.coords.longitude
+      }));
+      applyAppearance();
+    },
+    () => {
+      applyDeviceAppearance();
+    },
+    {
+      enableHighAccuracy: false,
+      timeout: 8000,
+      maximumAge: 86400000
+    }
+  );
+}
+
+initializeSolarMode();
+
+setInterval(applyAppearance, 60000);
+
+const colorPreference = window.matchMedia("(prefers-color-scheme: dark)");
+colorPreference.addEventListener?.("change", () => {
+  if (!localStorage.getItem(LOCATION_KEY)) {
+    applyDeviceAppearance();
+  }
+});
+
+// ---------------------------------------
+// INICIALIZACIÓN DEL JUEGO
+// ---------------------------------------
+
+newGame();
+
+// ---------------------------------------
+// PWA: REGISTRO Y ACTUALIZACIONES
+// ---------------------------------------
+
+if ("serviceWorker" in navigator) {
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "./service-worker.js",
+        { updateViaCache: "none" }
+      );
+
+      // Comprobar si existe una versión nueva.
+      await registration.update();
+
+      registration.addEventListener("updatefound", () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener("statechange", () => {
+          if (
+            newWorker.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
+            // Activar la versión nueva si el SW admite SKIP_WAITING.
+            newWorker.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
+
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+
+    } catch (error) {
+      console.warn("No se pudo registrar la PWA:", error);
+    }
+  });
+}
+</script>
+</body>
+</html>
